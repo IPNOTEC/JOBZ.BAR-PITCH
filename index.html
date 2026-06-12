@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOBZ.BAR — Investor Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════
+   TOKENS
+══════════════════════════════════ */
+:root{
+  --blk:#080808; --card:#111; --card2:#181818;
+  --gold:#FFB800; --gdim:rgba(255,184,0,.12); --gline:rgba(255,184,0,.22);
+  --cop:#B87333; --parch:#F0EED8; --muted:#666;
+  --grn:#39ff14; --red:#ff003c;
+  --glow:0 0 28px rgba(255,184,0,.3),0 0 70px rgba(255,184,0,.07);
+  --chrome:5.5vh;
+  --ticker:2.8vh;
+}
+/* ══════════════════════════════════
+   RESET + BASE
+══════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100vw;height:100vh;background:var(--blk);color:var(--parch);
+  font-family:'Share Tech Mono',monospace;overflow:hidden}
+/* scanline */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px)}
+/* ══════════════════════════════════
+   TICKER RIBBON
+══════════════════════════════════ */
+#ticker{
+  position:fixed;top:0;left:0;right:0;height:var(--ticker);
+  background:rgba(255,184,0,.08);border-bottom:1px solid var(--gline);
+  overflow:hidden;z-index:9500;display:flex;align-items:center
+}
+.ticker-inner{
+  display:flex;gap:0;
+  animation:ticker-scroll 38s linear infinite;
+  white-space:nowrap;will-change:transform
+}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.t-item{
+  font-family:'Share Tech Mono',monospace;font-size:.65vw;
+  letter-spacing:2px;color:rgba(255,184,0,.75);
+  padding:0 2.5vw;display:inline-flex;align-items:center;gap:.6vw;
+  border-right:1px solid var(--gline)
+}
+.t-live{color:var(--grn);font-size:.6vw;letter-spacing:1px;animation:pulse 1.5s infinite}
+.t-num{color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:.9vw}
+/* ══════════════════════════════════
+   DECK + SLIDES
+══════════════════════════════════ */
+#deck{position:fixed;top:var(--ticker);left:0;right:0;bottom:var(--chrome);overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:3.5vh 5vw 2.5vh;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease,transform .4s ease;
+  transform:translateX(2vw);overflow:hidden}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.exit{opacity:0;transform:translateX(-2vw)}
+/* ══════════════════════════════════
+   CHROME BAR
+══════════════════════════════════ */
+#chrome{position:fixed;bottom:0;left:0;right:0;height:var(--chrome);
+  background:rgba(8,8,8,.97);border-top:1px solid var(--gline);
+  display:flex;align-items:center;padding:0 4vw;gap:1vw;z-index:8000}
+.ch-logo{font-family:'Bebas Neue',sans-serif;font-size:1.2vw;letter-spacing:5px;color:var(--gold);flex-shrink:0}
+.ch-dots{display:flex;gap:.4vw;margin:0 auto;align-items:center}
+.ch-dot{width:.35vw;height:.35vw;background:var(--muted);cursor:pointer;transition:all .3s}
+.ch-dot.on{background:var(--gold);width:1.2vw;box-shadow:0 0 6px var(--gold)}
+.ch-btns{display:flex;gap:.6vw;align-items:center;flex-shrink:0}
+.ch-btn{background:none;border:1px solid var(--gline);color:var(--gold);font-family:'Share Tech Mono',monospace;
+  font-size:.7vw;letter-spacing:2px;padding:.4vh 1vw;cursor:pointer;transition:all .2s}
+.ch-btn:hover{background:var(--gold);color:var(--blk)}
+.ch-count{font-size:.7vw;color:var(--muted);letter-spacing:2px;min-width:3.5vw;text-align:right}
+/* ══════════════════════════════════
+   TYPOGRAPHY
+══════════════════════════════════ */
+.eyebrow{font-size:.72vw;letter-spacing:4px;color:var(--gold);text-transform:uppercase;
+  display:flex;align-items:center;gap:1vw;margin-bottom:1.5vh;flex-shrink:0}
+.eyebrow::after{content:'';flex:1;height:1px;background:var(--gline);max-width:18vw}
+.s-head{font-family:'Bebas Neue',sans-serif;font-size:4.8vw;color:var(--gold);
+  line-height:.95;letter-spacing:3px;text-shadow:var(--glow);flex-shrink:0;margin-bottom:2vh}
+.s-sub{font-size:1.05vw;line-height:1.7;color:rgba(240,238,216,.65);flex-shrink:0;margin-bottom:2vh}
+.card-tag{font-size:.62vw;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:.8vh}
+.card-big{font-family:'Bebas Neue',sans-serif;font-size:3vw;color:var(--gold);line-height:1;letter-spacing:2px;text-shadow:var(--glow)}
+.card-note{font-size:.72vw;color:var(--muted);margin-top:.4vh;line-height:1.55}
+/* ══════════════════════════════════
+   LAYOUTS
+══════════════════════════════════ */
+.row{display:flex;gap:2vw;flex:1;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.2vh}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9vw}
+/* ══════════════════════════════════
+   CARD
+══════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--gline);padding:1.5vh 1.5vw;position:relative}
+.card.hl{border-color:var(--gold)}
+.stripe{position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold)}
+/* ══════════════════════════════════
+   TABLES
+══════════════════════════════════ */
+.tbl{width:100%;border-collapse:collapse;font-size:.85vw}
+.tbl th{background:var(--gdim);color:var(--gold);font-family:'Bebas Neue',sans-serif;
+  font-size:.8vw;letter-spacing:2px;padding:.75vh 1vw;text-align:left;border:1px solid var(--gline)}
+.tbl td{padding:.65vh 1vw;border:1px solid rgba(255,184,0,.08);color:var(--parch);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,184,0,.03)}
+.tbl-hl td{color:var(--gold);background:rgba(255,184,0,.05)}
+.ck{color:var(--grn)}.cx{color:var(--red)}.cp{color:var(--cop)}
+/* ══════════════════════════════════
+   BAR CHART
+══════════════════════════════════ */
+.bars{display:flex;flex-direction:column;gap:1.2vh}
+.bar-row{display:flex;align-items:center;gap:.8vw}
+.bar-lbl{font-size:.7vw;color:var(--muted);min-width:3vw}
+.bar-track{flex:1;height:2.5vh;background:rgba(255,184,0,.05);border:1px solid var(--gline);overflow:hidden}
+.bar-fill{height:100%;background:var(--gold);display:flex;align-items:center;padding-left:.5vw;
+  animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;transform-origin:left}
+.bar-fill.cop{background:var(--cop)}.bar-fill.dim{background:rgba(255,184,0,.28)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar-fill span{font-size:.55vw;color:var(--blk);letter-spacing:1px;white-space:nowrap}
+.bar-val{font-size:.75vw;color:var(--gold);min-width:5vw}
+/* ══════════════════════════════════
+   SLIDE 1 — COVER
+══════════════════════════════════ */
+.cover-logo{font-family:'Bebas Neue',sans-serif;font-size:11vw;color:var(--gold);
+  line-height:.9;letter-spacing:6px;text-shadow:var(--glow)}
+.cover-line{font-family:'Bebas Neue',sans-serif;font-size:1.35vw;letter-spacing:8px;
+  color:rgba(255,184,0,.45);margin-top:.5vh}
+.genesis-tag{display:inline-flex;align-items:center;gap:.8vw;border:1px solid var(--gline);
+  padding:.6vh 1.2vw;font-size:.65vw;letter-spacing:4px;color:var(--gold);margin-top:2vh;flex-shrink:0}
+.g-dot{width:.45vw;height:.45vw;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.cover-stats{display:flex;gap:3vw;margin-top:auto;padding-top:2vh;border-top:1px solid var(--gline)}
+.cs{display:flex;flex-direction:column;gap:.3vh}
+.cs-lbl{font-size:.6vw;letter-spacing:3px;color:var(--muted)}
+.cs-val{font-family:'Bebas Neue',sans-serif;font-size:2vw;color:var(--gold)}
+.cover-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:1.5vh}
+.cover-by{font-size:.7vw;color:var(--muted)}
+.visit-btn{background:var(--gold);color:var(--blk);font-family:'Share Tech Mono',monospace;
+  font-size:.7vw;letter-spacing:3px;padding:.8vh 1.5vw;border:none;cursor:pointer;
+  font-weight:700;text-decoration:none;display:inline-block}
+.visit-btn:hover{opacity:.85}
+/* ══════════════════════════════════
+   SLIDE 2 — PROBLEM
+══════════════════════════════════ */
+.pain-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;flex:1}
+.pain-card{background:var(--card);border-left:3px solid var(--gold);padding:1.8vh 1.5vw}
+.pain-card.cop-b{border-left-color:var(--cop)}
+.pain-ttl{font-size:.65vw;letter-spacing:3px;color:var(--gold);margin-bottom:1.2vh}
+.pain-items{list-style:none;display:flex;flex-direction:column;gap:.85vh}
+.pain-items li{font-size:.92vw;line-height:1.55;padding-left:1.2vw;position:relative}
+.pain-items li::before{content:'▸';position:absolute;left:0;color:var(--gold)}
+.pain-footer{margin-top:1.8vh;padding:1.3vh 2vw;background:var(--card);border:1px solid var(--gold);
+  text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.55vw;letter-spacing:3px;color:var(--gold);flex-shrink:0}
+/* ══════════════════════════════════
+   SLIDE 3 — SOLUTION
+══════════════════════════════════ */
+.sol-pill{display:flex;align-items:center;gap:1vw;padding:1vh 1.2vw;background:var(--card);border:1px solid var(--gline)}
+.sol-num{font-family:'Bebas Neue',sans-serif;font-size:2vw;color:var(--gold);line-height:1;flex-shrink:0;min-width:2vw}
+.sol-ttl{font-size:.7vw;letter-spacing:2px;color:var(--gold)}
+.sol-desc{font-size:.75vw;color:var(--muted);margin-top:.2vh}
+.journey-box{background:var(--card);border:1px solid var(--gline);padding:1.5vh 1.5vw;display:flex;flex-direction:column;gap:.85vh;flex:1}
+.j-step{display:flex;align-items:center;gap:.8vw;font-size:.82vw}
+.j-num{color:var(--gold);min-width:1.5vw;font-size:.7vw}
+/* ══════════════════════════════════
+   SLIDE 4 — MARKET
+══════════════════════════════════ */
+.mkt-segs{display:flex;flex-direction:column;gap:.75vh}
+.mkt-seg{display:flex;align-items:center;gap:.6vw;font-size:.88vw}
+.mkt-seg::before{content:'▸';color:var(--gold)}
+/* ══════════════════════════════════
+   SLIDE 5 — BIZ MODEL
+══════════════════════════════════ */
+.stat-row{display:flex;gap:1vw;flex-shrink:0}
+.stat-cell{flex:1;background:var(--card);border:1px solid var(--gline);padding:1vh;text-align:center}
+.stat-lbl{font-size:.55vw;letter-spacing:2px;color:var(--muted);margin-bottom:.4vh}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.6vw;color:var(--gold)}
+/* ══════════════════════════════════
+   SLIDE 6 — COMPETITIVE
+══════════════════════════════════ */
+.moat-tags{display:flex;gap:.6vw;flex-wrap:wrap;margin-top:1.2vh}
+.moat-tag{background:var(--gdim);border:1px solid var(--gline);padding:.4vh .8vw;font-size:.6vw;letter-spacing:1px;color:var(--gold)}
+/* ══════════════════════════════════
+   SLIDE 7 — UNIT ECONOMICS
+══════════════════════════════════ */
+.ue-row{display:flex;justify-content:space-between;align-items:center;padding:.7vh 0;border-bottom:1px solid rgba(255,184,0,.08)}
+.ue-lbl{font-size:.82vw;color:rgba(240,238,216,.7)}
+.ue-val{font-size:.88vw;color:var(--gold)}
+.ue-val.grn{color:var(--grn)}
+.be-bar{margin-top:1.5vh;padding:1vh 1.5vw;background:var(--card);border:1px solid var(--gline);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.be-lbl{font-size:.65vw;letter-spacing:2px;color:var(--muted)}
+.be-formula{font-family:'Bebas Neue',sans-serif;font-size:1.1vw;color:var(--gold);letter-spacing:3px}
+/* ══════════════════════════════════
+   SLIDE 8 — FINANCIALS
+══════════════════════════════════ */
+.stones{display:flex;gap:0;flex-shrink:0}
+.stone{flex:1;padding:1.2vh 1vw;background:var(--card);border:1px solid var(--gline);border-right:none;text-align:center;position:relative}
+.stone:last-child{border-right:1px solid var(--gline)}
+.stone-val{font-family:'Bebas Neue',sans-serif;font-size:2.2vw;color:var(--gold);text-shadow:var(--glow)}
+.stone-lbl{font-size:.55vw;letter-spacing:2px;color:var(--muted);margin-top:.3vh}
+.stone-arr{position:absolute;right:-.5vw;top:50%;transform:translateY(-50%);
+  border-top:.5vw solid transparent;border-bottom:.5vw solid transparent;border-left:.5vw solid var(--gline);z-index:2}
+.rev-mix{display:flex;flex-direction:column;gap:.85vh}
+.rmix-row{display:flex;align-items:center;gap:.8vw}
+.rmix-lbl{font-size:.7vw;color:var(--muted);min-width:8vw}
+.rmix-bar{height:2vh;flex:1}
+.rmix-val{font-size:.72vw;color:var(--gold);min-width:3vw}
+/* ══════════════════════════════════
+   SLIDE 9 — ASK
+══════════════════════════════════ */
+.cap-vis{height:3.5vh;display:flex;overflow:hidden;border:1px solid var(--gline)}
+.cap-seg{display:flex;align-items:center;justify-content:center;font-size:.55vw;letter-spacing:1px;font-weight:600;white-space:nowrap;overflow:hidden}
+.vest-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.vest-cell{padding:1.2vh 1vw;background:var(--card);border:1px solid var(--gline);border-right:none}
+.vest-cell:last-child{border-right:1px solid var(--gline)}
+.vc-ph{font-size:.55vw;letter-spacing:3px;color:var(--gold);margin-bottom:.4vh}
+.vc-amt{font-family:'Bebas Neue',sans-serif;font-size:1.8vw;color:var(--gold)}
+.vc-eq{font-size:.65vw;color:var(--muted)}
+.vc-gate{font-size:.6vw;color:rgba(255,184,0,.55);margin-top:.6vh;border-top:1px solid var(--gline);padding-top:.6vh;line-height:1.4}
+.alloc-row{display:flex;justify-content:space-between;align-items:center;padding:.6vh 1vw;background:var(--card);border-left:2px solid var(--gold)}
+.alloc-row.cop{border-left-color:var(--cop)}
+.alloc-lbl{font-size:.72vw}
+.alloc-val{font-family:'Bebas Neue',sans-serif;font-size:1.1vw;color:var(--gold)}
+/* ══════════════════════════════════
+   SLIDE 10 — TEAM
+══════════════════════════════════ */
+.hire-card{background:var(--card);border:1px solid var(--gline);border-top:2px solid var(--gold);padding:1.2vh 1.2vw}
+.hire-card.cop-top{border-top-color:var(--cop)}
+.hire-role{font-family:'Bebas Neue',sans-serif;font-size:1.1vw;letter-spacing:2px;color:var(--gold)}
+.hire-badge{display:inline-block;font-size:.55vw;letter-spacing:2px;padding:.2vh .6vw;margin-top:.3vh}
+.hire-badge.p1{background:rgba(255,184,0,.12);color:var(--gold)}
+.hire-badge.p2{background:rgba(184,115,51,.12);color:var(--cop)}
+.hire-desc{font-size:.75vw;color:var(--muted);margin-top:.5vh;line-height:1.55}
+.venue-strip{margin-top:1.5vh;padding:1vh 1.5vw;background:var(--card);border:1px solid var(--gold);
+  display:flex;align-items:center;gap:1.5vw;flex-shrink:0}
+.vs-label{font-family:'Bebas Neue',sans-serif;font-size:.9vw;letter-spacing:2px;color:var(--gold);flex-shrink:0}
+.vs-desc{font-size:.7vw;color:rgba(240,238,216,.55)}
+/* ══════════════════════════════════
+   SLIDE 11 — EXIT
+══════════════════════════════════ */
+.genesis-block{border-left:3px solid var(--gold);padding:1.5vh 1.5vw;background:var(--card)}
+.genesis-date{font-size:.6vw;letter-spacing:4px;color:rgba(255,184,0,.5);margin-bottom:.6vh}
+.genesis-text{font-size:.82vw;line-height:1.7;color:rgba(240,238,216,.7)}
+.exit-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}
+.exit-cell{background:var(--card);border:1px solid var(--gline);padding:1.5vh;text-align:center}
+.exit-lbl{font-size:.55vw;letter-spacing:2px;color:var(--muted);margin-bottom:.4vh}
+.exit-val{font-family:'Bebas Neue',sans-serif;font-size:2vw;color:var(--gold)}
+.exit-val.grn{color:var(--grn)}
+.close-strip{margin-top:auto;padding:1.2vh 1.5vw;background:var(--gdim);border:1px solid var(--gold);text-align:center;flex-shrink:0}
+.close-head{font-family:'Bebas Neue',sans-serif;font-size:1.4vw;letter-spacing:4px;color:var(--gold)}
+.close-by{font-size:.65vw;color:var(--muted);margin-top:.5vh}
+/* ══════════════════════════════════
+   SLIDE 12 — CHEERS
+══════════════════════════════════ */
+#cheers-slide{
+  justify-content:center;align-items:center;
+  padding:0;background:var(--blk);
+  position:absolute;inset:0
+}
+.glasses-stage{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8vh;pointer-events:none}
+.g-wrap{position:relative;display:inline-flex}
+.glass-l{
+  transform:translateX(15vw) rotate(-20deg);
+  transform-origin:50% 100%;
+  opacity:0;
+  animation:gl-arrive 1s .3s cubic-bezier(.16,1,.3,1) forwards
+}
+.glass-r{
+  transform:translateX(-15vw) rotate(20deg);
+  transform-origin:50% 100%;
+  opacity:0;
+  animation:gr-arrive 1s .3s cubic-bezier(.16,1,.3,1) forwards
+}
+@keyframes gl-arrive{
+  from{transform:translateX(-35vw) rotate(15deg);opacity:0}
+  80%{transform:translateX(12vw) rotate(-22deg);opacity:1}
+  100%{transform:translateX(12vw) rotate(-20deg);opacity:1}
+}
+@keyframes gr-arrive{
+  from{transform:translateX(35vw) rotate(-15deg);opacity:0}
+  80%{transform:translateX(-12vw) rotate(22deg);opacity:1}
+  100%{transform:translateX(-12vw) rotate(20deg);opacity:1}
+}
+.glass-svg{width:10vw;filter:drop-shadow(0 0 15px rgba(255,184,0,.45))}
+.bub{animation:bub-rise 2s ease-in infinite}
+.bub1{animation-delay:0s;animation-duration:2.2s}
+.bub2{animation-delay:.5s;animation-duration:1.8s}
+.bub3{animation-delay:1s;animation-duration:2.5s}
+@keyframes bub-rise{0%{transform:translateY(0);opacity:.8}100%{transform:translateY(-60px);opacity:0}}
+/* clink ring */
+.clink-ring{
+  position:absolute;left:50%;top:30%;
+  width:0;height:0;border-radius:50%;
+  border:3px solid var(--gold);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  animation:ring-burst .6s 1.4s ease-out forwards
+}
+@keyframes ring-burst{
+  from{width:0;height:0;opacity:1}
+  to{width:15vw;height:15vw;opacity:0}
+}
+.clink-ring2{
+  position:absolute;left:50%;top:30%;
+  width:0;height:0;border-radius:50%;
+  border:1px solid rgba(255,184,0,.5);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  animation:ring-burst .8s 1.5s ease-out forwards
+}
+/* sparks */
+.spark{
+  position:absolute;left:50%;top:30%;
+  width:3px;height:3px;border-radius:50%;
+  background:var(--gold);
+  opacity:0;
+  transform-origin:center;
+}
+/* cheers text */
+.cheers-text{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13vw;color:var(--gold);
+  letter-spacing:8px;
+  text-shadow:0 0 40px rgba(255,184,0,.4),0 0 100px rgba(255,184,0,.15);
+  position:relative;z-index:10;
+  opacity:0;
+  animation:cheer-pop .7s 2s cubic-bezier(.16,1,.3,1) forwards
+}
+@keyframes cheer-pop{
+  from{opacity:0;transform:scale(.85)}
+  to{opacity:1;transform:scale(1)}
+}
+.cheers-sub{
+  font-size:1.1vw;letter-spacing:7px;color:rgba(255,184,0,.5);
+  position:relative;z-index:10;
+  opacity:0;margin-top:1vh;
+  animation:cheer-pop .7s 2.5s ease forwards
+}
+/* gold shimmer line under cheers */
+.cheers-line{
+  position:absolute;left:50%;top:50%;
+  width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:translate(-50%,-50%);
+  animation:line-grow .8s 2s ease-out forwards
+}
+@keyframes line-grow{from{width:0}to{width:60vw}}
+/* ambient glow */
+.cheers-glow{
+  position:absolute;left:50%;top:40%;
+  width:40vw;height:40vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,184,0,.08) 0%,transparent 70%);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  animation:glow-in 1s 1.3s ease forwards
+}
+@keyframes glow-in{from{opacity:0}to{opacity:1}}
+@keyframes btn-pulse{
+  0%,100%{box-shadow:0 0 30px rgba(255,184,0,.5)}
+  50%{box-shadow:0 0 50px rgba(255,184,0,.9),0 0 80px rgba(255,184,0,.3)}
+}
+/* ══════════════════════════════════
+   PRINT / PDF
+══════════════════════════════════ */
+@media print{
+  html,body{overflow:visible!important;height:auto!important;background:#080808!important}
+  #deck{position:static!important;bottom:auto!important;overflow:visible!important;height:auto!important}
+  #chrome{display:none!important}
+  body::before{display:none!important}
+  #cheers-btn{display:none!important}
+  .slide{
+    position:relative!important;display:flex!important;opacity:1!important;
+    transform:none!important;pointer-events:all!important;
+    width:100vw;height:100vh;
+    page-break-before:always;page-break-after:always;
+    break-before:page;break-after:page;
+    overflow:hidden!important;
+    padding:3.5vh 5vw 2.5vh!important
+  }
+  .slide:first-child{page-break-before:avoid!important;break-before:avoid!important}
+  .bar-fill{animation:none!important;transform:scaleX(1)!important}
+  .rmix-bar{animation:none!important}
+  @page{size:landscape;margin:0}
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ TICKER RIBBON ══════ -->
+<div id="ticker">
+  <div class="ticker-inner" id="ticker-track">
+    <span class="t-item"><span class="t-live">● LIVE</span> &nbsp;JOBZ.BAR — BENGALURU</span>
+    <span class="t-item">🍺 JOBS AVAILABLE &nbsp;<span class="t-num" id="t-jobs">347</span></span>
+    <span class="t-item">🎪 UPCOMING EVENTS &nbsp;<span class="t-num">12</span></span>
+    <span class="t-item">👥 NEW MEMBERS THIS WEEK &nbsp;<span class="t-num" id="t-members">89</span></span>
+    <span class="t-item">🍹 BARTENDERS · MIXOLOGISTS · BAR MANAGERS</span>
+    <span class="t-item">⚡ ₹505/MO — EVERYTHING UNLOCKED</span>
+    <span class="t-item">🥂 INDIA'S FIRST BAR PROFESSIONAL NETWORK</span>
+    <span class="t-item">📍 FLAGSHIP VENUE SEARCH — BENGALURU</span>
+    <span class="t-item">🏆 DPIIT RECOGNISED · IPNOTEC CORP</span>
+    <span class="t-item">💼 B2B FROM ₹1,001/MO · 10 JOB POSTINGS</span>
+    <span class="t-item">🎯 DRUNK ALGORITHM™ — VIP ONLY · ₹1,001/MO</span>
+    <span class="t-item">🚀 YEAR 1 TARGET: ₹1.08 CR · 1,250 PAID USERS</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="t-item"><span class="t-live">● LIVE</span> &nbsp;JOBZ.BAR — BENGALURU</span>
+    <span class="t-item">🍺 JOBS AVAILABLE &nbsp;<span class="t-num">347</span></span>
+    <span class="t-item">🎪 UPCOMING EVENTS &nbsp;<span class="t-num">12</span></span>
+    <span class="t-item">👥 NEW MEMBERS THIS WEEK &nbsp;<span class="t-num">89</span></span>
+    <span class="t-item">🍹 BARTENDERS · MIXOLOGISTS · BAR MANAGERS</span>
+    <span class="t-item">⚡ ₹505/MO — EVERYTHING UNLOCKED</span>
+    <span class="t-item">🥂 INDIA'S FIRST BAR PROFESSIONAL NETWORK</span>
+    <span class="t-item">📍 FLAGSHIP VENUE SEARCH — BENGALURU</span>
+    <span class="t-item">🏆 DPIIT RECOGNISED · IPNOTEC CORP</span>
+    <span class="t-item">💼 B2B FROM ₹1,001/MO · 10 JOB POSTINGS</span>
+    <span class="t-item">🎯 DRUNK ALGORITHM™ — VIP ONLY · ₹1,001/MO</span>
+    <span class="t-item">🚀 YEAR 1 TARGET: ₹1.08 CR · 1,250 PAID USERS</span>
+  </div>
+</div>
+
+<div id="deck">
+
+<!-- ══════ SLIDE 01 — COVER ══════ -->
+<div class="slide active">
+  <div class="eyebrow">IPNOTEC PROJECT &nbsp;·&nbsp; CONFIDENTIAL INVESTOR BRIEF</div>
+  <div class="cover-logo">JOBZ.BAR</div>
+  <div class="cover-line">INDUSTRY INFRASTRUCTURE FOR ALCOHOL &amp; HOSPITALITY PROFESSIONALS</div>
+  <div class="genesis-tag">
+    <span class="g-dot"></span>
+    GENESIS DAY &nbsp;—&nbsp; 03·03 &nbsp;·&nbsp; CONCEIVED &amp; BUILT IN ONE DAY
+  </div>
+  <p class="s-sub" style="margin-top:2vh;max-width:55vw;">
+    The world's first structured career &amp; community network built exclusively for the global alcohol &amp; hospitality industry. Not a job board — a tribe platform.
+  </p>
+  <div class="cover-stats">
+    <div class="cs"><span class="cs-lbl">RAISE</span><span class="cs-val">₹60L</span></div>
+    <div class="cs"><span class="cs-lbl">EQUITY OFFERED</span><span class="cs-val">30%</span></div>
+    <div class="cs"><span class="cs-lbl">YEAR 1 TARGET</span><span class="cs-val">₹1.08Cr</span></div>
+    <div class="cs"><span class="cs-lbl">3-YEAR VISION</span><span class="cs-val">₹10.8Cr</span></div>
+    <div class="cs"><span class="cs-lbl">RUNWAY</span><span class="cs-val">18 MO</span></div>
+  </div>
+  <div class="cover-bottom">
+    <div class="cover-by">Bharath BholeY &nbsp;·&nbsp; Founder &nbsp;·&nbsp; IPNOTEC Corp &nbsp;·&nbsp; Bengaluru, India</div>
+    <a href="https://www.jobz.bar" target="_blank" class="visit-btn">→ LIVE PRODUCT</a>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 02 — PROBLEM ══════ -->
+<div class="slide">
+  <div class="eyebrow">THE PROBLEM</div>
+  <div class="s-head">A ₹TRILLION INDUSTRY<br>WITH NO BACKBONE</div>
+  <p class="s-sub">India's hospitality &amp; alcohol sector employs millions. Yet the professional infrastructure every other industry relies on simply doesn't exist here.</p>
+  <div class="pain-wrap">
+    <div class="pain-card">
+      <div class="pain-ttl">FOR PROFESSIONALS</div>
+      <ul class="pain-items">
+        <li>Hiring runs entirely on WhatsApp &amp; word-of-mouth</li>
+        <li>No structured platform for career mobility</li>
+        <li>International placements are chaotic &amp; informal</li>
+        <li>Hospitality students lack organised pipelines</li>
+        <li>Zero professional identity layer for bar talent</li>
+      </ul>
+    </div>
+    <div class="pain-card cop-b">
+      <div class="pain-ttl" style="color:var(--cop)">FOR EMPLOYERS</div>
+      <ul class="pain-items">
+        <li>Small bars can't afford mainstream portals</li>
+        <li>High staff rotation with no scalable fix</li>
+        <li>No verified niche talent pool to recruit from</li>
+        <li>International hiring is expensive &amp; unreliable</li>
+        <li>No workforce movement analytics available</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pain-footer">THERE IS NO "LINKEDIN FOR BARTENDERS" — ANYWHERE IN THE WORLD.</div>
+</div>
+
+<!-- ══════ SLIDE 03 — SOLUTION ══════ -->
+<div class="slide">
+  <div class="eyebrow">THE SOLUTION</div>
+  <div class="s-head">NOT A JOB BOARD.<br>A TRIBE PLATFORM.</div>
+  <div class="row">
+    <div class="col" style="gap:1.2vh">
+      <p class="s-sub" style="margin-bottom:0">JOBZ.BAR combines subscription community, structured hiring, and real-world venue activation into one vertical infrastructure layer.</p>
+      <div class="sol-pill">
+        <div class="sol-num">01</div>
+        <div><div class="sol-ttl">SUBSCRIPTION NETWORK</div><div class="sol-desc">₹30 → ₹1001 tiered access. Low barrier. Mass adoption engine.</div></div>
+      </div>
+      <div class="sol-pill">
+        <div class="sol-num">02</div>
+        <div><div class="sol-ttl">JOBS INFRASTRUCTURE</div><div class="sol-desc">Verified alcohol-industry job board with B2B packages for every scale.</div></div>
+      </div>
+      <div class="sol-pill">
+        <div class="sol-num">03</div>
+        <div><div class="sol-ttl">FOUNDING VENUE MODEL</div><div class="sol-desc">Bengaluru flagship. Monthly industry nights. Physical trust anchor.</div></div>
+      </div>
+      <div class="sol-pill">
+        <div class="sol-num">04</div>
+        <div><div class="sol-ttl">DRUNK ALGORITHM</div><div class="sol-desc">VIP match-making engine. Monthly curated real-world meetups for subscribers.</div></div>
+      </div>
+    </div>
+    <div class="col" style="max-width:22vw">
+      <div class="journey-box">
+        <div class="card-tag">7-SCREEN USER JOURNEY</div>
+        <div class="j-step"><span class="j-num">01</span>Splash + Boot Sequence</div>
+        <div class="j-step"><span class="j-num">02</span>Phone + OTP Auth</div>
+        <div class="j-step"><span class="j-num">03</span>Mission Briefing</div>
+        <div class="j-step"><span class="j-num">04</span>Persona Engine (12 Questions)</div>
+        <div class="j-step"><span class="j-num">05</span>Codename + Subscription</div>
+        <div class="j-step"><span class="j-num">06</span>Command Dashboard</div>
+        <div class="j-step"><span class="j-num">07</span>Jobs Board</div>
+        <div style="margin-top:auto;padding-top:1.2vh;border-top:1px solid var(--gline);font-size:.65vw;color:var(--muted)">Full VIBE-coded. Built on 03·03. Live at jobz.bar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 04 — MARKET ══════ -->
+<div class="slide">
+  <div class="eyebrow">MARKET OPPORTUNITY</div>
+  <div class="s-head">INDIA FIRST.<br>GLOBAL READY.</div>
+  <div class="g3" style="flex-shrink:0">
+    <div class="card"><div class="stripe"></div>
+      <div class="card-tag" style="padding-left:10px">GLOBAL MARKET</div>
+      <div class="card-big" style="padding-left:10px">$1.5T</div>
+      <div class="card-note" style="padding-left:10px">Global alcohol industry. We monetise the workforce layer of this ecosystem.</div>
+    </div>
+    <div class="card"><div class="stripe"></div>
+      <div class="card-tag" style="padding-left:10px">INDIA WORKFORCE</div>
+      <div class="card-big" style="padding-left:10px">7.5M+</div>
+      <div class="card-note" style="padding-left:10px">Hospitality workers in India. Growing 11% YoY. Severely underdigitised.</div>
+    </div>
+    <div class="card"><div class="stripe"></div>
+      <div class="card-tag" style="padding-left:10px">DIGITAL COVERAGE</div>
+      <div class="card-big" style="padding-left:10px">~2%</div>
+      <div class="card-note" style="padding-left:10px">Estimated current niche digital adoption. First-mover takes the category.</div>
+    </div>
+  </div>
+  <!-- TAM / SAM / SOM -->
+  <div class="g3" style="flex-shrink:0;margin-top:1.5vh">
+    <div class="card hl" style="padding:1.2vh 1.2vw">
+      <div class="card-tag">TAM — GLOBAL ADDRESSABLE</div>
+      <div style="font-family:'Bebas Neue';font-size:2.5vw;color:var(--gold);line-height:1">$1.5 TRILLION</div>
+      <div class="card-note" style="margin-top:.5vh">Global alcohol &amp; hospitality industry workforce layer. Source: <a href="https://www.statista.com/outlook/co/alcoholic-drinks/worldwide" target="_blank" style="color:var(--cop);text-decoration:none">Statista Global Beverage Alcohol Outlook</a> · <a href="https://www.ibisworld.com/global/market-research-reports/global-beer-wine-spirits-wholesaling-industry/" target="_blank" style="color:var(--cop);text-decoration:none">IBISWorld Global 2024</a></div>
+    </div>
+    <div class="card hl" style="padding:1.2vh 1.2vw">
+      <div class="card-tag">SAM — INDIA SERVICEABLE</div>
+      <div style="font-family:'Bebas Neue';font-size:2.5vw;color:var(--gold);line-height:1">₹4,800 CR</div>
+      <div class="card-note" style="margin-top:.5vh">7.5M+ hospitality workers · 11% YoY growth · digital adoption &lt;2%. Source: <a href="https://www.ibef.org/industry/hospitality-india" target="_blank" style="color:var(--cop);text-decoration:none">IBEF India Hospitality Report</a> · <a href="https://tourism.gov.in/annual-report" target="_blank" style="color:var(--cop);text-decoration:none">Ministry of Tourism India</a></div>
+    </div>
+    <div class="card hl" style="padding:1.2vh 1.2vw">
+      <div class="card-tag">SOM — YEAR 1 BENGALURU</div>
+      <div style="font-family:'Bebas Neue';font-size:2.5vw;color:var(--gold);line-height:1">₹2.4 CR</div>
+      <div class="card-note" style="margin-top:.5vh">~1,50,000 bar/hospitality professionals · 2,000+ licensed venues in Bengaluru. Source: <a href="https://www.statista.com/statistics/1388762/india-number-of-restaurants-by-city/" target="_blank" style="color:var(--cop);text-decoration:none">Statista India Restaurant Data</a> · <a href="https://www.ibef.org/states/karnataka" target="_blank" style="color:var(--cop);text-decoration:none">IBEF Karnataka Industry</a></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:1.2vh">
+    <div class="col">
+      <div class="card-tag">EXPANSION ROADMAP</div>
+      <div class="bars">
+        <div class="bar-row">
+          <span class="bar-lbl">YR 1</span>
+          <div class="bar-track"><div class="bar-fill" style="width:22%;animation-delay:.1s"><span>BENGALURU</span></div></div>
+          <span class="bar-val">3,000 users</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">YR 2</span>
+          <div class="bar-track"><div class="bar-fill cop" style="width:52%;animation-delay:.25s"><span>+MUM · GOA · DEL</span></div></div>
+          <span class="bar-val">12,000 users</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">YR 3</span>
+          <div class="bar-track"><div class="bar-fill dim" style="width:90%;animation-delay:.4s"><span style="color:var(--gold)">NATIONAL + INTL</span></div></div>
+          <span class="bar-val">35,000+</span>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="max-width:22vw">
+      <div class="card-tag">TARGET SEGMENTS</div>
+      <div class="mkt-segs">
+        <div class="mkt-seg">Bartenders &amp; Mixologists</div>
+        <div class="mkt-seg">Hospitality Students</div>
+        <div class="mkt-seg">Bar Managers &amp; Owners</div>
+        <div class="mkt-seg">Brand Ambassadors</div>
+        <div class="mkt-seg">International Placements</div>
+        <div class="mkt-seg">Distillery Professionals</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 05 — BUSINESS MODEL ══════ -->
+<div class="slide">
+  <div class="eyebrow">BUSINESS MODEL</div>
+  <div class="s-head">TWO ENGINES.<br>RECURRING REVENUE.</div>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <div class="card-tag">B2C — USER SUBSCRIPTIONS</div>
+      <table class="tbl">
+        <tr><th>TIER</th><th>PRICE</th><th>ACCESS</th></tr>
+        <tr class="tbl-hl"><td>★ STANDARD</td><td style="color:var(--gold)">₹505/mo</td><td>Full city + cross-city network · Job board · Community · Events access</td></tr>
+        <tr><td>★★ VIP</td><td style="color:var(--gold)">₹1,001/mo</td><td>Everything + Drunk Algorithm invite · Priority matching · Curated IRL meetups</td></tr>
+      </table>
+      <div style="font-size:.68vw;color:var(--muted);margin-top:.6vh">₹505 = numerologically anchored. Maximum value. Single price. Zero confusion. VIP = aspirational upgrade.</div>
+    </div>
+    <div class="col">
+      <div class="card-tag">B2B — EMPLOYER PACKAGES</div>
+      <table class="tbl">
+        <tr><th>PACKAGE</th><th>PRICE</th><th>POSTS</th><th>FEATURES</th></tr>
+        <tr><td>STANDARD</td><td style="color:var(--gold)">₹1,001/mo</td><td>10 jobs</td><td>Standard listing · Basic analytics</td></tr>
+        <tr class="tbl-hl"><td>★ PRO</td><td style="color:var(--gold)">₹10,001/mo</td><td>Unlimited</td><td>Featured + Full analytics + Priority + Talent alerts</td></tr>
+        <tr><td>ENTERPRISE</td><td style="color:var(--cop)">Custom</td><td>Unlimited</td><td>White-label + API + Dedicated support</td></tr>
+      </table>
+      <div style="font-size:.68vw;color:var(--muted);margin-top:.6vh">20 Standard B2B clients in Y1 = ₹24L. Clean pricing. No noise.</div>
+    </div>
+  </div>
+  <div class="stat-row" style="flex-shrink:0;margin-top:1.5vh">
+    <div class="stat-cell"><div class="stat-lbl">B2C ARPU</div><div class="stat-val">₹505/MO</div></div>
+    <div class="stat-cell"><div class="stat-lbl">B2B STD/YR</div><div class="stat-val">₹12K/YR</div></div>
+    <div class="stat-cell"><div class="stat-lbl">GROSS MARGIN</div><div class="stat-val">~85%</div></div>
+    <div class="stat-cell"><div class="stat-lbl">CAC PAYBACK</div><div class="stat-val">&lt;2 MO</div></div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 06 — COMPETITIVE ══════ -->
+<div class="slide">
+  <div class="eyebrow">COMPETITIVE LANDSCAPE</div>
+  <div class="s-head">CATEGORY OF ONE.<br>ZERO DIRECT COMPETITION.</div>
+  <table class="tbl" style="flex-shrink:0;font-size:.72vw">
+    <tr>
+      <th style="min-width:9vw">PLATFORM</th>
+      <th>MARKET</th>
+      <th>JOBS</th>
+      <th>COMMUNITY</th>
+      <th>ALCOHOL NICHE</th>
+      <th>VENUE EVENTS</th>
+      <th>SUBSCRIPTION</th>
+      <th>INDIA</th>
+      <th style="color:var(--red)">WHAT'S MISSING</th>
+    </tr>
+    <tr class="tbl-hl">
+      <td style="font-family:'Bebas Neue';letter-spacing:2px;color:var(--gold);font-size:.85vw">JOBZ.BAR</td>
+      <td style="font-size:.6vw">Global</td>
+      <td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓ BAR-ONLY</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓ FIRST</td>
+      <td style="color:var(--grn);font-size:.6vw">NOTHING — WE OWN THE CATEGORY</td>
+    </tr>
+    <tr>
+      <td><a href="https://poachedjobs.com" target="_blank" style="color:var(--parch);text-decoration:none">Poached Jobs</a></td>
+      <td style="font-size:.6vw">US Only</td>
+      <td class="ck">✓</td><td class="cx">✗</td><td class="cp">~ Hospitality</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">No community · No India · No subscription · No events</td>
+    </tr>
+    <tr>
+      <td><a href="https://culinaryagents.com" target="_blank" style="color:var(--parch);text-decoration:none">Culinary Agents</a></td>
+      <td style="font-size:.6vw">US / Europe</td>
+      <td class="ck">✓</td><td class="cp">~ Culinary</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Food-focused · No bar identity · No India · No events</td>
+    </tr>
+    <tr>
+      <td><a href="https://hosco.com" target="_blank" style="color:var(--parch);text-decoration:none">Hosco</a></td>
+      <td style="font-size:.6vw">Europe</td>
+      <td class="ck">✓</td><td class="cp">~ Hotels</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Luxury hotel-only · No alcohol focus · No India · No IRL</td>
+    </tr>
+    <tr>
+      <td><a href="https://7shifts.com" target="_blank" style="color:var(--parch);text-decoration:none">7shifts</a></td>
+      <td style="font-size:.6vw">US / Canada</td>
+      <td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Scheduling SaaS only · Not a talent platform · No India</td>
+    </tr>
+    <tr>
+      <td><a href="https://harri.com" target="_blank" style="color:var(--parch);text-decoration:none">Harri</a></td>
+      <td style="font-size:.6vw">US / UK</td>
+      <td class="ck">✓</td><td class="cx">✗</td><td class="cp">~ F&amp;B</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Enterprise-only · No community · No India · No bar identity</td>
+    </tr>
+    <tr>
+      <td><a href="https://oysterlink.com" target="_blank" style="color:var(--parch);text-decoration:none">OysterLink</a></td>
+      <td style="font-size:.6vw">US</td>
+      <td class="ck">✓</td><td class="cx">✗</td><td class="cp">~ Hospitality</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Basic job board · No subscription · No events · No India</td>
+    </tr>
+    <tr>
+      <td>Naukri / Apna</td>
+      <td style="font-size:.6vw">India</td>
+      <td class="ck">✓</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Generic · No niche · No community · No identity layer</td>
+    </tr>
+    <tr>
+      <td>WhatsApp Groups</td>
+      <td style="font-size:.6vw">India (informal)</td>
+      <td class="cp">~ Informal</td><td class="cp">~ Fragmented</td><td class="cx">✗</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td>
+      <td style="color:rgba(240,238,216,.5);font-size:.58vw">Zero structure · No verification · No analytics · No brand</td>
+    </tr>
+  </table>
+  <div class="row" style="margin-top:1vh;flex-shrink:0">
+    <div class="col">
+      <div class="card hl" style="padding:1vh 1.2vw">
+        <div class="card-tag">OUR MOAT — WHY NO ONE WILL CATCH US FAST</div>
+        <div class="moat-tags">
+          <span class="moat-tag">INDIA-FIRST · ALCOHOL-ONLY NICHE</span>
+          <span class="moat-tag">PHYSICAL FLAGSHIP ANCHOR</span>
+          <span class="moat-tag">₹505 CLEAN SINGLE PRICE</span>
+          <span class="moat-tag">DRUNK ALGORITHM™</span>
+          <span class="moat-tag">FIRST-MOVER NETWORK EFFECT</span>
+          <span class="moat-tag">SYSTEM-DRIVEN SCALE</span>
+          <span class="moat-tag">DPIIT RECOGNISED IP</span>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="max-width:18vw">
+      <div class="card" style="flex:1;text-align:center;display:flex;flex-direction:column;justify-content:center;border-color:var(--gold)">
+        <div class="card-tag">DIRECT GLOBAL COMPETITOR</div>
+        <div class="card-big">NONE</div>
+        <div class="card-note">No platform exists globally that is alcohol-industry exclusive + community subscription + IRL venue events.<br><span style="color:var(--grn)">First mover owns the category.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 07 — UNIT ECONOMICS ══════ -->
+<div class="slide">
+  <div class="eyebrow">UNIT ECONOMICS</div>
+  <div class="s-head">THE NUMBERS THAT<br>MAKE THIS INVESTABLE.</div>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <div class="card-tag">B2C USER ECONOMICS</div>
+      <div class="card" style="flex:1">
+        <div class="ue-row"><span class="ue-lbl">Customer Acquisition Cost (CAC)</span><span class="ue-val">₹150–₹300</span></div>
+        <div class="ue-row"><span class="ue-lbl">Average Revenue Per User (ARPU)</span><span class="ue-val">₹505/mo</span></div>
+        <div class="ue-row"><span class="ue-lbl">12-Month Lifetime Value (LTV)</span><span class="ue-val">₹5,050–₹6,060</span></div>
+        <div class="ue-row"><span class="ue-lbl">CAC Payback Period</span><span class="ue-val">&lt; 2 months</span></div>
+        <div class="ue-row" style="border:none"><span class="ue-lbl" style="font-weight:600">LTV : CAC Ratio</span><span class="ue-val grn">20× – 40× ✓</span></div>
+        <div style="margin-top:1.2vh;padding:.8vh 1vw;background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.15);font-size:.7vw;color:rgba(57,255,20,.75)">
+          ▸ Campus bulk onboarding drops CAC to under ₹50 via institutional channels. At ₹505 ARPU — LTV:CAC exceeds 100× in volume cohorts.
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card-tag">B2B EMPLOYER ECONOMICS</div>
+      <div class="card" style="flex:1">
+        <div class="ue-row"><span class="ue-lbl">Employer CAC (relationship)</span><span class="ue-val">₹2K–₹5K</span></div>
+        <div class="ue-row"><span class="ue-lbl">Standard Annual Employer Spend</span><span class="ue-val">₹12,012/yr</span></div>
+        <div class="ue-row"><span class="ue-lbl">PRO Annual Employer Spend</span><span class="ue-val">₹1,20,012/yr</span></div>
+        <div class="ue-row"><span class="ue-lbl">Employer 3-Year LTV (Standard)</span><span class="ue-val">₹36K</span></div>
+        <div class="ue-row" style="border:none"><span class="ue-lbl" style="font-weight:600">B2B Gross Margin</span><span class="ue-val grn">~88% ✓</span></div>
+        <div style="margin-top:1.2vh;padding:.8vh 1vw;background:var(--gdim);border:1px solid var(--gline);font-size:.7vw;color:rgba(255,184,0,.7)">
+          ▸ B2B is the revenue anchor. 20 Standard clients in Y1 = ₹24L alone. Each PRO upsell = 10× multiplier.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="be-bar">
+    <span class="be-lbl">BREAK-EVEN FORMULA</span>
+    <span class="be-formula">Fixed Costs ÷ (₹505 ARPU − Variable Cost)</span>
+    <span class="be-lbl">PAYBACK PERIOD: &lt; 2 MONTHS</span>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 08 — FINANCIALS ══════ -->
+<div class="slide">
+  <div class="eyebrow">FINANCIAL ROADMAP</div>
+  <div class="s-head">₹1.08Cr → ₹10.8Cr<br>THE 108 FRAMEWORK.</div>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <table class="tbl" style="flex-shrink:0">
+        <tr><th>YEAR</th><th>PAID USERS</th><th>EMPLOYERS</th><th>REVENUE</th><th>KEY DRIVER</th></tr>
+        <tr><td>Year 1</td><td>1,250 paid<br><span style="font-size:.62vw;color:var(--muted)">3,000 registered</span></td><td>20 Std</td><td style="color:var(--gold)">₹1.08 Cr</td><td>BLR launch · ₹505 B2C · B2B Std</td></tr>
+        <tr><td>Year 2</td><td>4,650 paid<br><span style="font-size:.62vw;color:var(--muted)">12,000 registered</span></td><td>63 (60S+3P)</td><td style="color:var(--gold)">₹4.1 Cr</td><td>Multi-city · PRO upsell · institutes</td></tr>
+        <tr class="tbl-hl"><td>Year 3</td><td>12,300 paid<br><span style="font-size:.62vw;color:var(--muted)">35,000+ registered</span></td><td>159 (150S+9P)</td><td style="color:var(--gold)">₹10.8 Cr</td><td>National · 9 PRO clients · Intl</td></tr>
+      </table>
+      <div class="card-tag" style="margin-top:1.8vh">YEAR 1 REVENUE MIX — ₹1.08 Cr PROOF</div>
+      <div class="rev-mix">
+        <div class="rmix-row"><span class="rmix-lbl">B2C ₹505 (1,200 users × 12mo)</span><div class="rmix-bar" style="background:var(--gold);flex:2.9;animation:grow 1.1s .1s both"></div><span class="rmix-val">₹72.7L</span></div>
+        <div class="rmix-row"><span class="rmix-lbl">VIP ₹1001 (50 users × 12mo)</span><div class="rmix-bar" style="background:var(--cop);flex:.24;animation:grow 1.1s .2s both"></div><span class="rmix-val">₹6L</span></div>
+        <div class="rmix-row"><span class="rmix-lbl">B2B Standard (20 × ₹1001 × 12)</span><div class="rmix-bar" style="background:rgba(255,184,0,.5);flex:.96;animation:grow 1.1s .3s both"></div><span class="rmix-val">₹24L</span></div>
+        <div class="rmix-row"><span class="rmix-lbl">Events + Misc</span><div class="rmix-bar" style="background:rgba(184,115,51,.5);flex:.21;animation:grow 1.1s .4s both"></div><span class="rmix-val">₹5.3L</span></div>
+      </div>
+      <div style="font-size:.62vw;color:rgba(57,255,20,.8);margin-top:.5vh;padding:.5vh .8vw;border:1px solid rgba(57,255,20,.15)">✓ ₹72.7L + ₹6L + ₹24L + ₹5.3L = <strong>₹108L = ₹1.08 Cr</strong> &nbsp;·&nbsp; Math verified.</div>
+    </div>
+    <div class="col" style="max-width:26vw">
+      <div class="card-tag">108 MILESTONE SYSTEM</div>
+      <div class="stones">
+        <div class="stone"><div class="stone-val">108</div><div class="stone-lbl">PAID USERS</div><div class="stone-arr"></div></div>
+        <div class="stone"><div class="stone-val">108</div><div class="stone-lbl">LIVE JOBS</div><div class="stone-arr"></div></div>
+      </div>
+      <div class="stones" style="border-top:none">
+        <div class="stone" style="border-top:none"><div class="stone-val" style="font-size:1.4vw">₹1.08Cr</div><div class="stone-lbl">Y1 · 1,250 USERS</div><div class="stone-arr"></div></div>
+        <div class="stone" style="border-top:none"><div class="stone-val" style="font-size:1.4vw">₹10.8Cr</div><div class="stone-lbl">Y3 · 12,300 USERS</div></div>
+      </div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;margin-top:0;padding:1vh">
+        <div style="font-family:'Bebas Neue';font-size:1.4vw;color:var(--gold);letter-spacing:3px;margin-bottom:.5vh">WHY 108 STILL HOLDS</div>
+        <div class="card-note" style="font-size:.65vw">
+          108 VIP users × ₹1,001 × 12 = <span style="color:var(--gold)">₹13L</span><br>
+          1,200 × ₹505 × 12 = <span style="color:var(--gold)">₹72.7L</span><br>
+          20 B2B × ₹1,001 × 12 = <span style="color:var(--gold)">₹24L</span><br>
+          <span style="color:var(--grn)">Sum = ₹108L = ₹1.08 Cr ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 09 — STRUCTURE / ASK ══════ -->
+<div class="slide">
+  <div class="eyebrow">STRUCTURE + THE ASK</div>
+  <div class="s-head">₹60L · 30% · 18 MONTHS.</div>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <div class="card-tag">CAP TABLE</div>
+      <div class="cap-vis">
+        <div class="cap-seg" style="flex:60;background:var(--gold);color:var(--blk)">IPNOTEC CORP — 60%</div>
+        <div class="cap-seg" style="flex:30;background:var(--cop);color:var(--blk)">INVESTOR — 30%</div>
+        <div class="cap-seg" style="flex:10;background:rgba(255,184,0,.25);color:var(--gold)">FLAGSHIP PARTNER — 10%</div>
+      </div>
+      <div style="font-size:.6vw;color:var(--muted);margin-top:.5vh;line-height:1.55">
+        <span style="color:var(--gold)">IPNOTEC CORP (60%)</span> — Founder holding entity. Non-dilutable below 51%.&nbsp;&nbsp;
+        <span style="color:var(--cop)">INVESTOR (30%)</span> — For ₹60L. Board seat + veto on future raises only.&nbsp;&nbsp;
+        <span style="color:rgba(255,184,0,.6)">FLAGSHIP PARTNER (10%)</span> — First bar/venue partner willing to rebrand &amp; execute. Performance-gated. 24-month vesting.
+      </div>
+      <div class="card-tag" style="margin-top:1.5vh">INVESTOR VESTING — 4 EQUAL PHASES · ₹15L EACH · 7.5% EACH</div>
+      <div class="vest-row">
+        <div class="vest-cell"><div class="vc-ph">PHASE 0</div><div class="vc-amt">₹15L</div><div class="vc-eq">7.5% equity</div><div class="vc-gate">On signing · Immediate release</div></div>
+        <div class="vest-cell"><div class="vc-ph">PHASE 1</div><div class="vc-amt">₹15L</div><div class="vc-eq">+7.5% equity</div><div class="vc-gate">108 users + 108 jobs live</div></div>
+        <div class="vest-cell"><div class="vc-ph">PHASE 2</div><div class="vc-amt">₹15L</div><div class="vc-eq">+7.5% equity</div><div class="vc-gate">₹5L MRR × 3 months</div></div>
+        <div class="vest-cell"><div class="vc-ph">PHASE 3</div><div class="vc-amt">₹15L</div><div class="vc-eq">+7.5% equity</div><div class="vc-gate">₹10L MRR or Month 18</div></div>
+      </div>
+      <div style="font-size:.6vw;color:rgba(57,255,20,.7);margin-top:.5vh">✓ TOTAL: 4 × ₹15L = ₹60L &nbsp;·&nbsp; 4 × 7.5% = 30% equity &nbsp;·&nbsp; Milestone-gated for investor protection</div>
+    </div>
+    <div class="col" style="max-width:22vw">
+      <div class="card-tag">CAPITAL USE</div>
+      <div style="display:flex;flex-direction:column;gap:.7vh;flex:1">
+        <div class="alloc-row"><span class="alloc-lbl">Tech + Backend</span><span class="alloc-val">₹18L</span></div>
+        <div class="alloc-row cop"><span class="alloc-lbl">Marketing + Community</span><span class="alloc-val">₹15L</span></div>
+        <div class="alloc-row cop"><span class="alloc-lbl">Operations + Team</span><span class="alloc-val">₹15L</span></div>
+        <div class="alloc-row" style="border-left-color:rgba(255,184,0,.3)"><span class="alloc-lbl">Legal + Compliance</span><span class="alloc-val">₹5L</span></div>
+        <div class="alloc-row" style="border-left-color:rgba(255,184,0,.15)"><span class="alloc-lbl">Reserve Buffer</span><span class="alloc-val">₹7L</span></div>
+      </div>
+      <div class="card" style="margin-top:1.2vh;text-align:center;border-color:var(--gold)">
+        <div class="card-tag">RUNWAY</div>
+        <div class="card-big">18 MO</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 10 — TEAM ══════ -->
+<div class="slide">
+  <div class="eyebrow">TEAM + HIRING PLAN</div>
+  <div class="s-head">SYSTEMS FOUNDER.<br>OPERATORS EXECUTE.</div>
+  <p class="s-sub">JOBZ.BAR is built as a <strong style="color:var(--gold)">system-driven machine</strong>, not a personality brand. Tech spec is lean enough for a college intern to execute. Founder architects. Operators run growth.</p>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <div class="card-tag">CURRENT</div>
+      <div class="hire-card">
+        <div class="hire-role">Bharath BholeY — Founder &amp; Architect</div>
+        <div class="hire-badge p1">ACTIVE</div>
+        <div class="hire-desc">Platform vision, IP ownership, strategic roadmap, investor relations. IPNOTEC Corp director. Chief Infrastructure Architect operating behind the scenes.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card-tag">CRITICAL HIRES — 18 MONTHS</div>
+      <div style="display:flex;flex-direction:column;gap:.9vh;flex:1">
+        <div class="hire-card">
+          <div class="hire-role">Sales + Industry Lead</div>
+          <div class="hire-badge p1">MONTH 1–2 · PRIORITY #1</div>
+          <div class="hire-desc">Face of brand. Closes B2B employers. Drives founding venue. Equity + commission. 5–7% ESOP target.</div>
+        </div>
+        <div class="hire-card">
+          <div class="hire-role">Backend + Payments Engineer</div>
+          <div class="hire-badge p1">MONTH 1 · PRIORITY #1</div>
+          <div class="hire-desc">Full-stack conversion of VIBE frontend. DB + Razorpay integration. System architecture delivery.</div>
+        </div>
+        <div class="hire-card cop-top">
+          <div class="hire-role" style="color:var(--cop)">Community + Campus Manager</div>
+          <div class="hire-badge p2">MONTH 3–4</div>
+          <div class="hire-desc">Hospitality institute onboarding. Campus ambassador programme. Event execution via intern-playbook.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="venue-strip">
+    <div class="vs-label">FLAGSHIP VENUE PARTNER — BENGALURU</div>
+    <div class="vs-desc">10% equity pool · First bar willing to rebrand as JOBZ.BAR · 24-month vesting · Gated on 12 events + 200 referrals + 10 employer intros · No free equity — all earned through execution.</div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 11 — FOUNDER + EXIT ══════ -->
+<div class="slide">
+  <div class="eyebrow">FOUNDER STORY + EXIT STRATEGY</div>
+  <div class="s-head">GENESIS DAY.<br>BUILT TO LAST.</div>
+  <div class="row" style="flex:1">
+    <div class="col">
+      <div class="genesis-block">
+        <div class="genesis-date">03 · 03 — GENESIS DAY</div>
+        <div class="genesis-text">
+          On 03•03, JOBZ.BAR was not brainstormed. It was <strong style="color:var(--gold)">revealed</strong>. The full platform — 7 screens, onboarding psychology, subscription architecture, B2B pricing, community design — was built in a single day.<br><br>
+          108 is not random. It is the alignment number that guides every milestone — users, revenue, infrastructure. Each milestone carries the same frequency.
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.2vh;border-left:3px solid var(--cop)">
+        <div class="card-tag">IPNOTEC CORP</div>
+        <div style="font-size:.75vw;color:rgba(240,238,216,.6);line-height:1.6">OPC Pvt Ltd. Long-term holding company for vertical digital infrastructure ventures. JOBZ.BAR is Flagship #1. IP licensing ensures IPNOTEC retains royalty post-acquisition. <strong style="color:var(--gold)">60% stake. Non-dilutable below 51%.</strong></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card-tag">ACQUISITION TARGETS</div>
+      <div class="card" style="flex-shrink:0">
+        <div style="display:flex;flex-direction:column;gap:.8vh">
+          <div style="font-size:.82vw;display:flex;align-items:center;gap:.6vw"><span style="color:var(--gold)">▸</span>HR Tech / Vertical Recruitment Platforms</div>
+          <div style="font-size:.82vw;display:flex;align-items:center;gap:.6vw"><span style="color:var(--gold)">▸</span>Hospitality SaaS Companies</div>
+          <div style="font-size:.82vw;display:flex;align-items:center;gap:.6vw"><span style="color:var(--gold)">▸</span>Global Beverage Conglomerates (Diageo tier)</div>
+          <div style="font-size:.82vw;display:flex;align-items:center;gap:.6vw"><span style="color:var(--gold)">▸</span>Private Equity Hospitality Roll-up</div>
+        </div>
+      </div>
+      <div class="exit-row" style="margin-top:1.2vh">
+        <div class="exit-cell"><div class="exit-lbl">EXIT MULTIPLE</div><div class="exit-val">3–5×</div><div style="font-size:.55vw;color:var(--muted);margin-top:.3vh">revenue</div></div>
+        <div class="exit-cell"><div class="exit-lbl">AT ₹10.8Cr REV</div><div class="exit-val">₹54Cr</div><div style="font-size:.55vw;color:var(--muted);margin-top:.3vh">5× valuation</div></div>
+        <div class="exit-cell"><div class="exit-lbl">INVESTOR RETURN</div><div class="exit-val grn">~9×</div><div style="font-size:.55vw;color:var(--muted);margin-top:.3vh">on ₹60L</div></div>
+      </div>
+      <div class="close-strip">
+        <div class="close-head">THE FIRST · THE ONLY · THE INFRASTRUCTURE</div>
+        <div class="close-by">Bharath BholeY &nbsp;·&nbsp; Founder, JOBZ.BAR &nbsp;·&nbsp; IPNOTEC Corp Initiative</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 12 — CHEERS ══════ -->
+<div class="slide" id="cheers-slide">
+  <!-- ambient glow -->
+  <div class="cheers-glow"></div>
+  <!-- expanding ring clink effect -->
+  <div class="clink-ring"></div>
+  <div class="clink-ring2"></div>
+  <!-- gold shimmer line -->
+  <div class="cheers-line"></div>
+  <!-- glasses stage -->
+  <div class="glasses-stage" id="glasses-stage">
+    <!-- Left Glass -->
+    <div class="g-wrap">
+      <svg class="glass-svg glass-l" viewBox="0 0 90 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- cup body -->
+        <polygon points="15,8 75,8 65,110 25,110" fill="rgba(255,184,0,.1)" stroke="#FFB800" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- champagne fill -->
+        <polygon points="20,35 70,35 63,110 27,110" fill="rgba(255,184,0,.18)"/>
+        <!-- stem -->
+        <rect x="42" y="110" width="6" height="60" fill="#FFB800" rx="2"/>
+        <!-- base -->
+        <rect x="22" y="170" width="46" height="6" fill="#FFB800" rx="3"/>
+        <!-- bubbles -->
+        <circle cx="38" cy="90" r="2.5" fill="rgba(255,184,0,.7)" class="bub bub1"/>
+        <circle cx="50" cy="68" r="1.8" fill="rgba(255,184,0,.6)" class="bub bub2"/>
+        <circle cx="44" cy="50" r="1.2" fill="rgba(255,184,0,.5)" class="bub bub3"/>
+        <!-- rim highlight -->
+        <line x1="15" y1="8" x2="75" y2="8" stroke="rgba(255,184,0,.8)" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <!-- Right Glass (flipped) -->
+    <div class="g-wrap">
+      <svg class="glass-svg glass-r" viewBox="0 0 90 200" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">
+        <polygon points="15,8 75,8 65,110 25,110" fill="rgba(255,184,0,.1)" stroke="#FFB800" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="20,35 70,35 63,110 27,110" fill="rgba(255,184,0,.18)"/>
+        <rect x="42" y="110" width="6" height="60" fill="#FFB800" rx="2"/>
+        <rect x="22" y="170" width="46" height="6" fill="#FFB800" rx="3"/>
+        <circle cx="38" cy="90" r="2.5" fill="rgba(255,184,0,.7)" class="bub bub2"/>
+        <circle cx="50" cy="68" r="1.8" fill="rgba(255,184,0,.6)" class="bub bub3"/>
+        <circle cx="44" cy="50" r="1.2" fill="rgba(255,184,0,.5)" class="bub bub1"/>
+        <line x1="15" y1="8" x2="75" y2="8" stroke="rgba(255,184,0,.8)" stroke-width="2.5"/>
+      </svg>
+    </div>
+  </div>
+  <!-- sparks container (JS fills this) -->
+  <div id="sparks-container" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+  <!-- main text -->
+  <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;margin-top:-8vh">
+    <div class="cheers-text">CHEERS</div>
+    <div class="cheers-sub">TO THE FIRST ROUND &nbsp;·&nbsp; JOBZ.BAR &nbsp;·&nbsp; IPNOTEC CORP</div>
+    <button id="cheers-btn" onclick="playClink();triggerCheers()" style="
+      margin-top:3vh;
+      background:var(--gold);color:var(--blk);
+      font-family:'Bebas Neue',sans-serif;
+      font-size:1.4vw;letter-spacing:6px;
+      padding:1.2vh 3vw;border:none;cursor:pointer;
+      box-shadow:0 0 30px rgba(255,184,0,.5);
+      transition:all .2s;position:relative;z-index:20;
+      animation:btn-pulse 2.5s 3s ease infinite
+    ">🥂 &nbsp;CHEERS — SEAL THE DEAL&nbsp; 🥂</button>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ══════ CHROME ══════ -->
+<div id="chrome">
+  <div class="ch-logo">JOBZ.BAR</div>
+  <div class="ch-dots" id="dots"></div>
+  <div class="ch-btns">
+    <button class="ch-btn" onclick="nav(-1)">◀</button>
+    <button class="ch-btn" onclick="nav(1)">▶</button>
+    <span class="ch-count" id="cnt">01/12</span>
+  </div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotsEl = document.getElementById('dots');
+const cntEl  = document.getElementById('cnt');
+const N = slides.length;
+let cur = 0;
+let cheersTriggered = false;
+
+// ══ CRISP CHAMPAGNE GLASS CLINK — Web Audio API ══
+// 3 trigger slides (0-indexed): Competitive(5), ASK(8), Cheers(11)
+// Plus once on cover load
+const CLINK_SLIDES = new Set([0, 5, 8, N-1]);
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx) audioCtx = new AudioCtx();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playClink(volume = 1.0){
+  try{
+    const ctx = getCtx();
+    const t = ctx.currentTime;
+
+    // ── IMPACT TRANSIENT (the "tap" of glass on glass) ──
+    const impactBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.04), ctx.sampleRate);
+    const impactData = impactBuf.getChannelData(0);
+    for(let i = 0; i < impactData.length; i++){
+      impactData[i] = (Math.random()*2-1) * Math.exp(-i / (ctx.sampleRate * 0.0025));
+    }
+    const impact = ctx.createBufferSource();
+    impact.buffer = impactBuf;
+    const impactGain = ctx.createGain();
+    impactGain.gain.setValueAtTime(0.8 * volume, t);
+    impactGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    impact.connect(impactGain);
+    impactGain.connect(ctx.destination);
+    impact.start(t);
+
+    // ── FUNDAMENTAL RING (champagne flute ~1047Hz = C6) ──
+    const ring1 = ctx.createOscillator();
+    ring1.type = 'sine';
+    ring1.frequency.setValueAtTime(1047, t);
+    ring1.frequency.exponentialRampToValueAtTime(1020, t + 0.08); // slight glass-flex drop
+    const ring1Gain = ctx.createGain();
+    ring1Gain.gain.setValueAtTime(0, t);
+    ring1Gain.gain.linearRampToValueAtTime(0.55 * volume, t + 0.003);
+    ring1Gain.gain.setValueAtTime(0.55 * volume, t + 0.01);
+    ring1Gain.gain.exponentialRampToValueAtTime(0.0001, t + 3.2); // long crystal ring
+    ring1.connect(ring1Gain);
+    ring1Gain.connect(ctx.destination);
+    ring1.start(t); ring1.stop(t + 3.5);
+
+    // ── 2nd HARMONIC (2094Hz) ──
+    const ring2 = ctx.createOscillator();
+    ring2.type = 'sine';
+    ring2.frequency.setValueAtTime(2094, t);
+    const ring2Gain = ctx.createGain();
+    ring2Gain.gain.setValueAtTime(0, t);
+    ring2Gain.gain.linearRampToValueAtTime(0.2 * volume, t + 0.003);
+    ring2Gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    ring2.connect(ring2Gain);
+    ring2Gain.connect(ctx.destination);
+    ring2.start(t); ring2.stop(t + 2);
+
+    // ── 3rd HARMONIC (3141Hz) — adds glass brightness ──
+    const ring3 = ctx.createOscillator();
+    ring3.type = 'sine';
+    ring3.frequency.setValueAtTime(3141, t);
+    const ring3Gain = ctx.createGain();
+    ring3Gain.gain.setValueAtTime(0, t);
+    ring3Gain.gain.linearRampToValueAtTime(0.07 * volume, t + 0.002);
+    ring3Gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    ring3.connect(ring3Gain);
+    ring3Gain.connect(ctx.destination);
+    ring3.start(t); ring3.stop(t + 0.8);
+
+    // ── SECOND GLASS (slight detune for two-glass clink character) ──
+    const ring4 = ctx.createOscillator();
+    ring4.type = 'sine';
+    ring4.frequency.setValueAtTime(1108, t + 0.02); // slightly higher pitched glass
+    const ring4Gain = ctx.createGain();
+    ring4Gain.gain.setValueAtTime(0, t + 0.02);
+    ring4Gain.gain.linearRampToValueAtTime(0.3 * volume, t + 0.025);
+    ring4Gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    ring4.connect(ring4Gain);
+    ring4Gain.connect(ctx.destination);
+    ring4.start(t + 0.02); ring4.stop(t + 3);
+
+  }catch(e){ console.warn('Audio:', e); }
+}
+
+// Build dots
+for(let i=0;i<N;i++){
+  const d=document.createElement('div');
+  d.className='ch-dot'+(i===0?' on':'');
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(i){
+  if(i<0||i>=N)return;
+  // Only play on important slides
+  if(CLINK_SLIDES.has(i)) playClink();
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('exit');
+  const prev=cur;
+  setTimeout(()=>{slides[prev].classList.remove('exit');},450);
+  dotsEl.children[cur].classList.remove('on');
+  cur=i;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  cntEl.textContent=String(cur+1).padStart(2,'0')+'/'+String(N).padStart(2,'0');
+  slides[cur].querySelectorAll('.bar-fill,[style*="animation:grow"]').forEach(el=>{
+    el.style.animation='none';void el.offsetWidth;el.style.animation='';
+  });
+  if(cur===N-1 && !cheersTriggered){
+    cheersTriggered=true;
+    setTimeout(()=>{ launchSparks(); playClink(1.2); },1400);
+  }
+}
+
+function nav(d){goTo(cur+d);}
+
+// Cheers button — double clink + fireworks
+function triggerCheers(){
+  launchSparks();
+  playClink(1.0);
+  setTimeout(()=>playClink(0.7), 220);
+  const btn=document.getElementById('cheers-btn');
+  if(btn){
+    btn.style.transform='scale(1.12)';
+    btn.style.boxShadow='0 0 80px rgba(255,184,0,1)';
+    setTimeout(()=>{ btn.style.transform=''; btn.style.boxShadow=''; },300);
+  }
+  cheersTriggered = false; // allow re-trigger
+}
+
+function launchSparks(){
+  const container=document.getElementById('sparks-container');
+  container.innerHTML='';
+  const cx=window.innerWidth/2;
+  const cy=window.innerHeight*0.32;
+  const colors=['#FFB800','#FFF0A0','#FFD700','#ffffff','#FFCC44'];
+  for(let i=0;i<32;i++){
+    const s=document.createElement('div');
+    const angle=Math.random()*Math.PI*2;
+    const speed=8+Math.random()*26;
+    const size=2+Math.random()*5;
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    const tx=Math.cos(angle)*speed*3;
+    const ty=Math.sin(angle)*speed*2-20;
+    const delay=Math.random()*0.35;
+    s.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${color};border-radius:50%;transform:translate(-50%,-50%);animation:spark-go ${0.6+Math.random()*0.6}s ${delay}s ease-out forwards;--tx:${tx}vw;--ty:${ty}vh;box-shadow:0 0 ${size*2}px ${color};`;
+    container.appendChild(s);
+  }
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    const angle=Math.random()*Math.PI*2;
+    const len=8+Math.random()*22;
+    const tx=Math.cos(angle)*len;
+    const ty=Math.sin(angle)*len-10;
+    s.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:2px;height:${10+Math.random()*20}px;background:linear-gradient(180deg,#FFB800,transparent);transform:translate(-50%,-50%) rotate(${angle*180/Math.PI}deg);animation:spark-go ${0.5+Math.random()*0.5}s ${Math.random()*0.2}s ease-out forwards;--tx:${tx}vw;--ty:${ty}vh;`;
+    container.appendChild(s);
+  }
+}
+
+// Play clink on cover slide load
+window.addEventListener('load', () => {
+  setTimeout(() => playClink(0.6), 800);
+  // Animate ticker numbers
+  animateTicker();
+});
+
+// Animate ticker job count for immersion
+function animateTicker(){
+  const el = document.getElementById('t-jobs');
+  const el2 = document.getElementById('t-members');
+  if(!el || !el2) return;
+  setInterval(()=>{
+    el.textContent = (340 + Math.floor(Math.random()*20));
+    el2.textContent = (85 + Math.floor(Math.random()*12));
+  }, 7000);
+}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();nav(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();nav(-1);}
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=tx-e.changedTouches[0].clientX;
+  if(Math.abs(dx)>44)nav(dx>0?1:-1);
+},{passive:true});
+</script>
+
+<style>
+@keyframes spark-go{
+  from{transform:translate(-50%,-50%);opacity:1}
+  to{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty)));opacity:0}
+}
+</style>
+</body>
+</html>
